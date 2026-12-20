@@ -10,6 +10,8 @@ The participant confirmed the 28 November workshop, open project choice and a re
 
 ## Revised competition plan
 
+**Design applies every day.** Use [the design workflow in section 5.7](#57-design-workflow-and-visual-review) for every interface ticket, including the 60-hour fallback, pilot and production releases.
+
 | Milestone | Date |
 |---|---|
 | Workshop attended | 28 November 2026 |
@@ -590,7 +592,11 @@ The curator workspace should eventually support everyday publishing without requ
 
 ### 5.1 Visual identity
 
-The proposed direction is a modern jobs publication combined with a practical working environment.
+**Design requirement.** Give hireaible a modern, distinctive identity that carries from a shared job link to the final hiring decision. Make the public pages feel like a carefully edited local jobs publication. Give each workspace a layout shaped by its most frequent task.
+
+**Proposed visual signature.** Take inspiration from the way a local timetable makes places and times easy to compare. Pair a strong lowercase masthead and expressive serif role titles with thin rules and precisely aligned dates. In a walk-in roundup, let three roles share one venue heading while each keeps its own reporting time. On a phone, put the time immediately beneath its role. On correction, show the previous and revised time in words beside that role alone.
+
+Carry the same typography and alignment into job details, roundup previews and public share artwork. Keep WhatsApp text plain and accessible. Avoid oversized marketing banners, decorative badges, repeated feature cards, gradient glows, fake metrics, robot imagery and generic stock office photos.
 
 The public experience should feel trustworthy, readable and useful. The authenticated experience should emphasize clarity, density and control.
 
@@ -623,6 +629,8 @@ These are proposed starting colors. Validate every foreground/background and int
 Use an 8px spacing scale, restrained borders and modest corner radii.
 
 Support light, dark and system appearance. Honor reduced motion and avoid unnecessary transitions.
+
+Use two primary typefaces, with script-specific fallbacks for missing glyphs. Start with 14px metadata, 16px body and 22px section headings, plus the page title and wordmark. Use tabular numerals for time and pay. Keep controls at least 44 × 44 CSS pixels with 8px between adjacent touch targets. Keep native scrolling and limit feedback motion to brief changes of 140–240ms. Respect reduced motion.
 
 ### 5.2 Homepage
 
@@ -758,6 +766,32 @@ All significant workflows require explicit handling for:
 | Closed during application | “This opening closed before submission. Your answers are still available.” |
 | Provider unavailable | “This optional suggestion is unavailable. Continue with the standard review.” |
 | Retry | “Your previous request may have completed. Checking its result before retrying.” |
+
+---
+
+### 5.7 Design workflow and visual review
+
+Apply both skills when planning, building, reviewing or fixing any user-facing screen or component. This includes parallel work, empty states, error recovery and later releases. Use additional specialist skills when a particular task warrants them.
+
+- **UI/UX Pro Max** (`ui-ux-pro-max`) guides interaction, accessibility, responsive layouts, form behavior and consistency. Check its design system guidance for new surfaces and use focused UX and Svelte guidance for individual problems. For example, after a failed batch submission, focus a summary linking to invalid fields and keep each error beside its field.
+- **Gemini Frontend Design** (`gemini-frontend-design`) guides composition, typography, imagery, motion, copy and visual critique of the rendered result. This is a local design skill. Section 16 still governs hosted inference and private data.
+- **Shared decisions.** The product brief, accessibility requirements and agreed visual direction take precedence over generic recommendations. Use the same semantic tokens, interaction states and SVG icon family across workspaces. Record intentional exceptions with the reason. Revisit the shared component first when a defect affects several screens.
+
+#### Review points during development
+
+| When | Evidence to review |
+|---|---|
+| Day 1 · C02–C04 | Explore two compositions using the same synthetic walk-in notice. Compare how quickly a reader finds the role, location, time and application route. Select the stronger approach and record the rationale before repeating it across screens. On the homepage, show search and the first opportunity in the opening view at 390 × 844 and desktop size. |
+| Day 2 · C05–C07 | Review a crowded batch, an incomplete row, a corrected reporting time and a closure. Check that the user can identify the affected role, fix it and confirm the final share count without relying on color. |
+| Day 3 · C08–C11, B03 when included | Check that the candidate can find the next action and the recruiter can compare evidence. Verify the distinction between an internal note and a candidate update. Inspect the resume in print preview when available. |
+| Day 4 and final QA · C12–C14 | Review all three journeys together. Compare opening and scrolled desktop views with 390 × 844 mobile captures. Fix issues and capture the same states again before release. |
+| Pilot, production and maintenance | Repeat the review for changed screens and every consumer of a changed shared component. Use synthetic fixtures for visual regression checks. Explain intentional differences before updating baselines. |
+
+#### Definition of done for interface work
+
+Inspect rendered pages with fonts loaded, including the lower half of long pages. Check the widths in section 18, both themes, system preference changes, keyboard focus, zoom, reduced motion, long names, Indian scripts and ₹ amounts. Test loading, empty, partial, stale, offline and denied states where applicable. Sticky actions must leave the active field and error text visible.
+
+For each changed journey, record the screen, state, viewport, theme, finding and retest result alongside synthetic screenshots. Check whether a reader can explain what changed and what to do next. Resolve clipping, misleading emphasis, inaccessible controls and unintended visual regressions before release. Record unavailable device checks as unverified.
 
 ---
 
@@ -3170,6 +3204,7 @@ Avoid unauthorized testing against provider infrastructure. Perform workload and
 | T34 | Deletion and retention | P09, H08 | Access removed and restricted retention respected |
 | T35 | Job indexing removal | R02 | Closed job removed from active search metadata |
 | T36 | Organization suspension | H01, H08 | New intake and restricted access blocked immediately |
+| T37 | Visual identity and usability across all three journeys | C02–C14 and later UI changes | Review section 5.7 captures, verify task clarity and retest fixes across affected screens |
 
 ### 23.3 Tests requiring real resources
 
@@ -3423,6 +3458,8 @@ Clearly disclose that the demonstration uses original fictional information.
 ---
 
 ## 28. Release checklists
+
+- [ ] For every release, complete T37 for the affected journeys and review the visual evidence against section 5.7.
 
 ### Competition release
 
