@@ -27,6 +27,10 @@
   } from "./jobs";
   import Bridge from "./Bridge.svelte";
   import "./style.css";
+  import "./work.css";
+  import Batch from "./Batch.svelte";
+  import Hiring from "./Hiring.svelte";
+  import { resolve, internal } from "./jobs";
   let { id = "", actor = "" }: { id?: string; actor?: string } = $props();
   function initial() {
     return roles.find((r) => r.toLowerCase() === actor) ?? "Candidate";
@@ -40,7 +44,7 @@
     filter = $state("All jobs"),
     searched = $state(""),
     where = $state("");
-  let current = $derived(catalog.find((j) => j.id === id));
+  let current = $derived(resolve(session, id));
   let draft = $state<Draft>({ ...notice, time: "" }),
     reviewed = $state(false),
     attempt = $state(false);
@@ -236,13 +240,20 @@
           <p>{current.description}</p>
           <h2>Requirements</h2>
           <p>{current.requirement}</p>
-          {#if current.time}<h2>Walk-in details</h2>
+          {#if session.closed.includes(id)}<h2>Closed</h2>
+            <a class="back" href="/">Browse live alternatives</a>
+          {:else if id === internal.id}<Hiring bind:session />
+          {:else if current.time}<h2>Walk-in details</h2>
+            {#if session.updated.includes(id)}<p>Updated reporting time</p>{/if}
             <p>{current.date} at {current.time} IST</p>
             <p>{current.venue}</p>
             <p>Documents required: check with the organizer.</p>
           {:else}<h2>Apply externally by {current.date}</h2>
             <p>This fictional opening has no live application link.</p>{/if}
-          <p class="muted">Sample employer notice · Checked 8 Jan 2027</p>
+          <p class="muted">
+            Contact permissions unknown · Sample employer notice · Checked 8 Jan
+            2027
+          </p>
           <button class="primary" onclick={() => save(id)}>
             {session.saved.includes(id) ? "Remove from saved" : "Save job"}
           </button>
@@ -250,70 +261,81 @@
       {:else}<h1>Opening unavailable</h1>{/if}
     {:else if session.role === "Curator"}
       <h1>Publishing desk</h1>
-      {#if session.published}
-        <article>
-          <h2 id="published" tabindex="-1"><Check /> Published in this demo</h2>
-          <a class="back" href={"/jobs/" + notice.id + "/"}>
-            {notice.title}
-            <ArrowUpRight />
-          </a>
-          <p>
-            One opening added to this tab. Shared links show the original
-            fictional example.
-          </p>
-        </article>
-      {:else}
-        <div class="review">
-          <aside>
-            <h2>Employer notice</h2>
-            <p>Harbour Logistics is hiring a Warehouse Associate in Vashi.</p>
-            <p>Walk in on 12 Jan 2027 at 09:30 IST.</p>
-            <p>Hall B, Harbour Training Centre, Vashi</p>
-            <p>₹22,000 / month · Class 12 · Freshers welcome</p>
+      {#if session.batch}<Batch bind:session />{:else}
+        <button class="back" onclick={() => (session.batch = true)}>
+          Review 25 rows →
+        </button>
+        {#if session.published || session.live.includes(notice.id)}
+          <article>
+            <h2 id="published" tabindex="-1">
+              <Check /> Published in this demo
+            </h2>
+            <a class="back" href={"/jobs/" + notice.id + "/"}>
+              {notice.title}
+              <ArrowUpRight />
+            </a>
             <p>
-              Check inbound deliveries, label stock and help the dispatch team
-              prepare orders.
+              One opening added to this tab. Shared links show the original
+              fictional example.
             </p>
-            <p class="muted">Fictional source · Checked 8 Jan 2027</p>
-          </aside>
-          <form onsubmit={submit} autocomplete="off">
-            <h2>Review walk-in</h2>
-            <p>
-              Fill the missing time and compare each detail with the notice. Use
-              sample data only.
-            </p>
-            {#if attempt && (errors.length || !reviewed)}
-              <div class="error" tabindex="-1" role="alert" bind:this={summary}>
-                Check before publishing
-                {#each errors as k}<a href={"#" + k}>{labels[k]}</a>{/each}
-                {#if !reviewed}<a href="#approved">Confirm review</a>{/if}
-              </div>{/if}
-            {#each fields as k}
-              <label class="field" for={k}>{labels[k]}</label>
-              <input
-                id={k}
-                bind:value={draft[k]}
-                placeholder={k === "time" ? "HH:MM" : ""}
-                oninput={() => (reviewed = false)}
-                aria-invalid={attempt && errors.includes(k)}
-                aria-describedby={attempt && errors.includes(k)
-                  ? k + "-err"
-                  : undefined}
-              />
-              {#if attempt && errors.includes(k)}<span
+          </article>
+        {:else}
+          <div class="review">
+            <aside>
+              <h2>Employer notice</h2>
+              <p>Harbour Logistics is hiring a Warehouse Associate in Vashi.</p>
+              <p>Walk in on 12 Jan 2027 at 09:30 IST.</p>
+              <p>Hall B, Harbour Training Centre, Vashi</p>
+              <p>₹22,000 / month · Class 12 · Freshers welcome</p>
+              <p>
+                Check inbound deliveries, label stock and help the dispatch team
+                prepare orders.
+              </p>
+              <p class="muted">Fictional source · Checked 8 Jan 2027</p>
+            </aside>
+            <form onsubmit={submit} autocomplete="off">
+              <h2>Review walk-in</h2>
+              <p>
+                Fill the missing time and compare each detail with the notice.
+                Use sample data only.
+              </p>
+              {#if attempt && (errors.length || !reviewed)}
+                <div
                   class="error"
-                  id={k + "-err"}
+                  tabindex="-1"
+                  role="alert"
+                  bind:this={summary}
                 >
-                  Enter {notice[k]} as shown in the notice.
-                </span>{/if}
-            {/each}
-            <label class="confirm">
-              <input type="checkbox" id="approved" bind:checked={reviewed} />I
-              checked the details against the notice
-            </label>
-            <button disabled={!ready} class="primary">Publish in demo</button>
-          </form>
-        </div>{/if}
+                  Check before publishing
+                  {#each errors as k}<a href={"#" + k}>{labels[k]}</a>{/each}
+                  {#if !reviewed}<a href="#approved">Confirm review</a>{/if}
+                </div>{/if}
+              {#each fields as k}
+                <label class="field" for={k}>{labels[k]}</label>
+                <input
+                  id={k}
+                  bind:value={draft[k]}
+                  placeholder={k === "time" ? "HH:MM" : ""}
+                  oninput={() => (reviewed = false)}
+                  aria-invalid={attempt && errors.includes(k)}
+                  aria-describedby={attempt && errors.includes(k)
+                    ? k + "-err"
+                    : undefined}
+                />
+                {#if attempt && errors.includes(k)}<span
+                    class="error"
+                    id={k + "-err"}
+                  >
+                    Enter {notice[k]} as shown in the notice.
+                  </span>{/if}
+              {/each}
+              <label class="confirm">
+                <input type="checkbox" id="approved" bind:checked={reviewed} />I
+                checked the details against the notice
+              </label>
+              <button disabled={!ready} class="primary">Publish in demo</button>
+            </form>
+          </div>{/if}{/if}
     {:else}
       {#if session.role === "Recruiter"}
         <h1>Ledger House</h1>
@@ -321,7 +343,7 @@
         <a class="back" href={"/jobs/" + catalog[0].id + "/"}>
           Accounts Assistant <ArrowUpRight />
         </a>
-      {:else}
+        <Hiring bind:session />{:else}
         <div class="intro">
           <h1>Jobs in <em>Navi Mumbai</em></h1>
           <Bridge />
@@ -362,6 +384,12 @@
               {f}
             </button>{/each}
         </div>
+        {#if session.application}<a
+            class="back"
+            href={"/jobs/" + internal.id + "/"}
+          >
+            My application · {session.application.events.at(-1)} →
+          </a>{/if}
         <div class="results">
           <h2 aria-live="polite">
             {visible.length}
@@ -386,7 +414,11 @@
               </div>
               <div class="facts">
                 <strong>{j.pay}</strong>
-                <p>{j.mode}{j.time ? " · 12 Jan, " + j.time + " IST" : ""}</p>
+                <p>
+                  {j.id === internal.id ? "Apply here · " : ""}{j.mode}{j.time
+                    ? " · " + j.date + ", " + j.time + " IST"
+                    : ""}
+                </p>
               </div>
               <ChevronRight size={19} />
             </a>{@render bookmark(j.id, j.title)}

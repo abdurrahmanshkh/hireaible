@@ -1,0 +1,156 @@
+.work {
+  margin-block: 22px;
+  overflow-wrap: anywhere;
+}
+.work h2 {
+  font:
+    600 26px/1.2 Source,
+    serif;
+  margin: 18px 0 10px;
+}
+.work p {
+  margin: 10px 0;
+  color: var(--muted);
+}
+.work summary {
+  cursor: pointer;
+  padding: 13px 0;
+  font-weight: 600;
+  color: var(--teal);
+}
+.work details {
+  border-block: 1px solid var(--rule);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+.work button:not(.primary, .filters button, .line button) {
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  padding: 8px 14px;
+}
+.work button[aria-pressed="true"]:not(.filters button),
+.work button:not(.primary):hover,
+.current {
+  background: var(--soft);
+  color: var(--teal);
+}
+.work button:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.work label:not(.confirm) {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+  margin-top: 14px;
+}
+.work textarea,
+.work input:not([type="checkbox"]),
+.work select {
+  display: block;
+  width: 100%;
+  padding: 11px;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: 16px;
+  font-weight: 400;
+  margin: 6px 0;
+}
+.work textarea {
+  min-height: 135px;
+}
+.work .proof {
+  height: 345px;
+  background: var(--soft);
+  padding: 20px;
+  font-size: 15px;
+}
+.work pre {
+  white-space: pre-wrap;
+  font: inherit;
+}
+.work .filters {
+  margin-bottom: 12px;
+}
+.spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.queue {
+  max-height: 585px;
+  overflow: auto;
+  padding: 4px;
+}
+.line {
+  display: flex;
+  align-items: center;
+  border-bottom: 1px solid var(--rule);
+}
+.line.current {
+  box-shadow: inset 3px 0 var(--teal);
+}
+.work .line label:not(.confirm) {
+  display: grid;
+  place-items: center;
+  margin: 0;
+  min-width: 44px;
+  min-height: 56px;
+  cursor: pointer;
+}
+.work input[type="checkbox"] {
+  accent-color: var(--teal);
+  width: 19px;
+  height: 19px;
+}
+.line button {
+  flex: 1;
+  text-align: left;
+  padding: 10px 6px;
+}
+.line span {
+  display: block;
+  font-weight: 400;
+  color: var(--muted);
+}
+.sheet {
+  background: var(--surface);
+  padding: 16px 24px;
+  border-top: 3px solid var(--teal);
+}
+.sheet dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 7px 18px;
+  font-size: 14px;
+  margin-block: 20px;
+}
+.sheet dt {
+  text-transform: capitalize;
+  color: var(--muted);
+}
+.sheet del {
+  text-decoration: line-through;
+}
+@media (max-width: 760px) {
+  .spread {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .queue {
+    max-height: 220px;
+  }
+  .sheet {
+    padding: 12px;
+  }
+  .work .actions button {
+    padding-inline: 10px;
+  }
+}
