@@ -1,14 +1,16 @@
 # hireaible — Product architecture and implementation plan
 
-**Approved on 20 December 2026 · Planning only · One developer working with Codex**
+**Revised development baseline approved on 20 December 2026 · Planning only · One developer working with Codex**
 
-The four-day schedule below governs competition delivery. It supersedes the original weekly timing in section 21. Keep the original ticket IDs, estimates, acceptance criteria and release gates for tracking. The 60, 80 and 100 hours are effort estimates. The production roadmap continues after submission.
+The four-day schedule below governs competition delivery. Section 21 groups tickets by dependency and effort. Keep the original ticket IDs, estimates, acceptance criteria and release gates for tracking. The 60, 80 and 100 hours are effort estimates. The production roadmap continues after submission.
 
 The participant confirmed the 28 November workshop, open project choice and a requirement to build with Codex, deploy and submit before 28 December 2026. This settles the planning dates in sections 2 and 29. Keep the originality disclosure and check any specific submission conditions at handoff. The initial checkout contained only `.gitattributes` at commit `445c4a1`.
 
 **Source brief** — `hireaible_Codex_Plan_Mode.md`. Research and provider limits reflect the planning date. Recheck them at launch. Approval covers planning only.
 
 ## Revised competition plan
+
+**Public demo.** Keep [the no-login demo](#72-public-demo-and-guided-tour) available for résumé readers, judges and prospective users after the contest. Every released user-facing feature needs a prepared example.
 
 **Design applies every day.** Use [the design workflow in section 5.7](#57-design-workflow-and-visual-review) for every interface ticket, including the 60-hour fallback, pilot and production releases.
 
@@ -476,6 +478,18 @@ These are targets to evaluate during a pilot. They are not measured results.
 Do not display funnel percentages or market demand figures when the underlying sample is too small to support them.
 
 ### 3.4 Scope by release
+
+**Usability standard.** Give each person a clear answer to “What changed, who needs to act and what can I do now?” Use the same verified role facts throughout. Keep personal evidence and employer notes private.
+
+| Person | Example task and acceptance condition | Delivery |
+|---|---|---|
+| Candidate | Open a forwarded walk-in link without signing in. Find the corrected time in IST, venue, required documents, contact permissions and last check together. Clearly mark unknowns. Provide selectable text and a print view. If the role closes, suggest a relevant live alternative or explain that none is available. | C04, C07, P06–P08 |
+| Employer | Preview the candidate form using a filled fictional profile. Ask only for missing role-specific facts, show why each is needed and make a CV optional when structured evidence suffices. Before sending an update, preview the recipient, public message and next step separately from private notes. | C08–C10, H04–H06 |
+| Curator | Compare the changed source line with the published time. Show affected jobs, batches and shared editions before confirming. Update one role, preserve its link and prepare a correction for each affected edition without retyping the notice. | C06–C07, P05–P07 |
+
+Keep application instructions and reporting available without installing the PWA. Give a candidate with no employment history a path using coursework, volunteering or a practical example. Explain missing evidence without blocking an application on a recommendation. Offer a clearly labeled help route for accessibility needs without requiring a medical explanation.
+
+At pilot review, observe at least three people per role using fictional records, including mobile and assistive technology users across the group. Record completion without coaching, time, mistakes and points of confusion. Ask each person what changed and who can see it. Fix and retest any mistaken deadline, unintended disclosure or blocked core task. Treat the small sample as qualitative feedback.
 
 | Capability | Competition | Live pilot | Production evolution |
 |---|---|---|---|
@@ -945,7 +959,7 @@ Supabase now documents publishable and secret keys alongside its legacy keys. Se
 
 ## 7. Competition sandbox architecture
 
-This is one of the most important decisions in the implementation plan.
+The competition sandbox becomes a permanent, separately deployed product preview. A reviewer can open a résumé link, make a hiring decision in a fictional workspace and see its effect without signing up or entering personal details.
 
 ### 7.1 Use an isolated synthetic application mode
 
@@ -1001,6 +1015,54 @@ A separate local database integration suite will establish the production transa
 Supabase's [production checklist](https://supabase.com/docs/guides/deployment/going-into-prod) confirms that free projects may pause after low activity over seven days.
 
 Keeping the judge experience independent of database availability removes a substantial competition risk and preserves the full ₹0 objective.
+
+### 7.2 Public demo and guided tour
+
+**Research and design choice.** [Linear](https://linear.app/docs/start-guide) invites visitors to explore a demo workspace before signup. [WordPress Playground](https://playground.wordpress.net/) runs an interactive environment in the browser without a login. [Navattic](https://docs.navattic.com/help/glossary) documents shareable demos, flows and checklists. Combine a populated workspace with optional chapters. Reuse hireaible's interface and local rules to keep the preview current without a paid tour service. Keep the recording in section 27 as a fallback for visitors who prefer to watch.
+
+#### Where visitors land
+
+Use a stable HTTPS demo origin for the résumé, project README and challenge submission. Print the link only after testing it while signed out. Keep it working through the original-host transition. On the live site, “Try the demo” links out to that origin. A live-site shortcut at `/demo` may redirect there without forwarding any query, account data or return token. Never enable demo privileges in the live application.
+
+| Demo path | First screen, ready without setup | First useful action |
+|---|---|---|
+| `/demo` | A fictional applicant's completed résumé beside an open role and one unresolved requirement | Try adding project evidence and see which requirements change |
+| `/demo/candidate` | Filled profile, selectable résumé versions, saved openings and application history | Compare two versions or submit the prepared internal application |
+| `/demo/recruiter` | Verified fictional company, published job and populated applicant inbox | Inspect evidence and invite an applicant to interview |
+| `/demo/curator` | The 25-row batch with source excerpts, review decisions and a correction | Publish the 16 valid roles, check the closure and prepare 15 links |
+| `/demo/tour` | The first task in the two-minute story from section 27 | Follow the story, jump to any chapter or leave the guide and keep exploring |
+
+The résumé points to `/demo`. The submission can link straight to `/demo/tour`. Use a dedicated public preview image and title such as “Explore hireaible with sample jobs and résumés”. Every demo page remains noindex and excludes JobPosting markup. Keep the initial HTML useful with a short walkthrough and a link to the captioned recording if scripting fails.
+
+**Connected story.** The curator prepares a community roundup. Next, open a separate, authorized internal vacancy at a fictional employer. Submit the prefilled application, switch to its recruiter, move the application through Reviewing to Interview, propose a sample time and return to the candidate's revised next action. Never imply the curator can collect applications for an external listing. A direct chapter link supplies missing prerequisites from a prepared checkpoint. Switching roles within a session preserves the visitor's work and avoids inserting duplicate applications.
+
+**Explore every feature.** Provide an “Explore features” index grouped by task. Give each shipped feature a stable, allowlisted link, starting state, suggested action, expected result and coverage test. Link directly to moments such as comparing a résumé, correcting a reporting time or reviewing a withdrawal. No prerequisite chapter is compulsory. Keep unreleased functionality out of the index. For restricted platform operations, show sanitized before-and-after examples with no administration controls.
+
+#### Presentation and interaction
+
+Keep the product visible immediately. A slim strip beneath the lowercase masthead reads “Demo · Fictional data · Nothing is sent”. Put the current role and a compact role selector beside it. Give the visitor one contextual next action, with “Explore features”, “Restart” and “Exit demo” readily available. Confirm restart when it would discard changes. After the tour, offer continued exploration, a shareable chapter link and an optional link to the live product once it exists. Never transfer sample data into real accounts.
+
+Use the editorial type, teal controls and aligned dates from section 5. Present chapters as a quiet list next to the desktop workspace and a collapsible guide on phones. Avoid a promotional splash screen, compulsory modal sequence, autoplay and floating hints that cover controls. Support Back, Skip and Resume, preserve keyboard focus, announce meaningful changes and respect reduced motion. A skipped task never appears completed. Review the guide open and collapsed at 390 × 844 and desktop sizes under T37.
+
+### 7.3 Demo data, cost and safety
+
+| Behavior | How the preview works |
+|---|---|
+| Search, filters, matching, résumé layout, batch validation, receipts, status changes and message formatting | Run actual local logic on fictional records. Different supported choices must produce coherent outcomes. Keep simulations separate from saved evidence. |
+| Imports, OCR, external checks, optional AI and other provider-dependent results | Offer built-in examples only. Pair each permitted input with a versioned output marked “Sample result”. Include failure and retry cases. Never imply live verification or send a file. |
+| Email, WhatsApp, external applications, calendar invitations and account changes | Show the draft or resulting sample state with a clear explanation. Allow copying labeled sample text and safe demo links. Never send, publish publicly, or request credentials. |
+
+Use a labeled scenario clock so the January fixture remains usable years later. Store only bounded fictional changes and guide position under a versioned session key. Discard incompatible or corrupt state safely. If storage is blocked, continue in memory and explain that refresh resets progress. Open independent demo links without an opener because [sessionStorage can initially copy the opener's state](https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage). Share only canonical chapter links. A new visitor always receives the prepared example.
+
+Ship static HTML, scripts, fonts and lazy-loaded fixtures from the demo origin. Exclude live API clients, secrets, OAuth, database connections, analytics beacons and paid tour SDKs. Restrict browser connections and form submissions to the minimum needed for these assets. No production fallback on missing fixtures. The target is zero runtime business API calls and zero inference spend. Hosting requests and bandwidth still count against free limits.
+
+#### Delivery and maintenance
+
+- **Day 1, C02–C03.** Establish direct entry, prefilled roles, the demo strip, isolated state and reset. The first useful screen must work without a registration or role-selection gate.
+- **Days 2–3, C04–C11 and included enhancements.** Add the matching feature example and chapter link with each workflow. Reuse the fixture and recording sequence from sections 12 and 27.
+- **Day 4 and QA, C12–C14.** Verify links from a clean browser, review all three roles and capture the fallback recording. Target a meaningful interaction within 15 seconds of opening and a rehearsed guided path within two minutes. These are acceptance targets, not measured results.
+- **Budget.** Include direct entry, linked chapters, populated fixtures and isolation in the existing core tickets. Estimate 4–6 additional hours for enhanced progress tracking, resume and recording presentation. If needed, keep simple chapter navigation and put the extra polish into the first post-contest update. Preserve the final 15 hours of QA and submission work.
+- **Every later release.** Add coverage for newly shipped features, check that the same local actions still match current domain behavior, and test old résumé and chapter URLs. Redirect renamed chapters to equivalent examples. Keep the last working demo artifact available for rollback. Check the public link monthly and before each résumé or campaign update.
 
 ---
 
@@ -1134,7 +1196,9 @@ The active workspace determines the current UI context. It never establishes per
 | Grant platform permissions | — | — | — | — | — | — | — | — | — | Restricted |
 | Read private support content | — | — | — | — | — | — | — | — | E | E |
 
-Candidate access and organization permissions are additive. An owner who also has a candidate profile may use the candidate functions in that context.
+A person can switch between their candidate and employer contexts. Each request uses only the permissions for its purpose, active organization and assignment. Candidate review access means reading their own submission and public timeline. Interviewers see only assigned evidence. Keep internal notes, private plans, simulations and unrelated applications out of every other projection.
+
+**Conflict of interest rule.** A team member who applies to their own organization cannot review, assign, score or decide their own application, even through bulk actions or exports. Route it to another authorized reviewer. If none exists, pause the decision and explain the need for a separate reviewer. Exceptional support access never confers hiring authority. Require the incoming owner to accept a transfer before removing the last active owner.
 
 #### Initial pilot role subset
 
@@ -1276,7 +1340,7 @@ These are interface designs for later implementation.
 | Publish selected | `batchId, selectedRowIds, expectedVersions, requestId` | `published, updated, skipped, failed, links` |
 | Prepare share | `orderedJobIds, edition, format, expectedVersions` | `shareVersion, text, liveCount, differences` |
 | Create job | `organizationId, draft, expectedRevision` | `jobId, revision, validation` |
-| Submit application | `jobCycleId, jobRevision, formVersion, resumeVersion, answers, consentVersion, requestId` | `applicationId, receiptId, submittedAt` |
+| Submit application | `jobCycleId, jobRevision, formVersion, profileVersion, sharedFieldIds, resumeVersion, answers, consentVersion, requestId` | `applicationId, receiptId, submittedAt` |
 | Change status | `applicationId, expectedVersion, newStatus, reason, nextStep, requestId` | `version, eventId, notificationState` |
 | Withdraw | `applicationId, expectedVersion, requestId` | `withdrawalEventId, effectiveAt` |
 | Simulate evidence | `jobIds, hypotheticalEvidence, preferences` | `coveredRequirements, outstandingRequirements, exclusions` |
@@ -1299,19 +1363,13 @@ Return actionable messages without exposing another tenant's record existence.
 
 ### 10.4 Application submission transaction
 
-The transaction should:
+1. Authenticate the candidate and verify access to their own records. Resolve a request key scoped to actor and operation before applying current vacancy checks.
+2. For a completed identical request, return the original receipt and current status, even after closure or withdrawal. Reject reuse with a changed payload. Serialize concurrent retries and recheck after waiting.
+3. For a new request, lock the relevant organization and job cycle in a consistent order shared with suspension and closure. Check availability against server time after acquiring locks.
+4. Validate the reviewed job, question, consent, profile and resume versions. Resolve ownership and allowed fields on the server. If something changed, show a diff, retain compatible answers by stable question ID and require renewed confirmation. Exclude removed or hidden answers.
+5. Commit the application, frozen disclosure, received event, audit entry, outbox entry and request result together. On connection loss, show “Checking submission” and reconcile by request key before offering another attempt.
 
-1. Resolve the authenticated candidate.
-2. Lock the relevant job cycle.
-3. Confirm current availability, organization authority and deadline.
-4. Validate job and form versions.
-5. Validate answers and consent.
-6. Check request idempotency.
-7. Create the application.
-8. Capture the submission snapshot.
-9. Create the initial received event.
-10. Write an outbox notification record.
-11. Commit and return one receipt.
+Apply the same replay rule to publication and status changes after rechecking current authority. A replay returns the prior outcome with zero new writes. Deduplicate notifications by event, recipient and channel. Exclude internal notes and restricted reasons from candidate messages.
 
 The database uniqueness constraint is the final duplicate-prevention mechanism.
 
@@ -1557,6 +1615,10 @@ The failed rows remain editable. Retrying them must not republish the 14 success
 An application-bearing listing cannot be silently deleted by undo. Close it, preserve the necessary historical references and display a correction where appropriate.
 
 ### 11.9 Availability and freshness
+
+**Correction propagation.** Store shared venue facts separately from role-specific reporting times. For a change to a common field, list every dependent role before approval. For an individual exception, update only the affected role. Invalidate public detail, search, roundup and preview caches on material changes. Keep earlier share versions as restricted records. Show a dated correction on old public links, without exposing the source chat.
+
+Notify affected applicants and opted-in followers once in-app when those features exist. Anonymous readers see corrections when reopening the link. Already copied messages cannot be recalled. Recheck availability before copying, handing off or submitting. Require renewed review for changed or missing links. If availability cannot be confirmed, keep the draft and withhold the live action until rechecked.
 
 A job is active only if all applicable conditions hold:
 
@@ -2099,6 +2161,8 @@ A later resume change creates no automatic employer update.
 The candidate can explicitly share a new version where the workflow permits it. Preserve revision history and the authorized recipient relationship.
 
 ### 15.4 Hiring state machine
+
+Only the candidate can withdraw. For the demo, record a proposed interview time with its timezone and a next step. Distinguish a proposal from a confirmed appointment. Full scheduling and calendar integration belong to L08. A withdrawn application cannot be advanced by a stale reviewer. For a reopened vacancy, retain the cycle for a continuation and require an explicit new cycle for a fresh intake.
 
 | Current state | Permitted next states |
 |---|---|
@@ -2857,21 +2921,20 @@ A paid or alternative deployment becomes necessary when:
 
 The recommended competition plan assumes **80 focused hours**, including testing and deployment.
 
-A practical weekly allocation alongside full-time work is approximately:
+Use the dated sprint at the beginning of this document. The four groups below are work packages that overlap. Start C08 after C04, then integrate one C09 submission and C10 response on day two. Complete the remaining candidate and employer flows on day three. Freeze features on day four. Protect 15 hours for C12–C14 on 25–26 December.
 
-- Four weekday sessions of two hours.
-- Two weekend sessions of six hours.
+The core leaves 45 hours across four build days (11.25 hours per day). The standard scope leaves 65 hours (16.25 per day). Treat the standard build as a target contingent on measured progress. Reforecast daily using completed, tested work. Count parallel tasks only once and include review time.
 
-That provides 20 focused hours per week. Adjust the actual sessions to your availability.
+**Fallback contract.** C09 includes one prefilled resume, a selectable text preview and browser print. C11 includes one local evidence change and its effect on a real requirement in the fixture. B03 adds polished PDF export and both complete simulations. Prioritize B03 among enhancements. If it slips, show the single working comparison in section 27 and omit unsupported controls. C03 supplies the static demo label and noindex rules from the first deploy. B04 adds install and offline support. Keep the demo free of real sharing and publishing even when connectivity is available.
 
 ### 21.1 Milestone overview
 
-| Week | Milestone | 60-hour fallback | 80-hour standard | 100-hour stretch |
+| Group | Milestone | 60-hour fallback | 80-hour standard | 100-hour stretch |
 |---|---|---:|---:|---:|
-| Week 1 | Deployable foundation and first published opportunity | 15h | 20h | 25h |
-| Week 2 | Bulk publishing and WhatsApp distribution | 15h | 20h | 25h |
-| Week 3 | Candidate and employer journeys integrated | 15h | 20h | 25h |
-| Week 4 | Quality, release and evidence | 15h | 20h | 25h |
+| Group 1 | Deployable foundation and first published opportunity | 15h | 20h | 25h |
+| Group 2 | Bulk publishing and WhatsApp distribution | 15h | 20h | 25h |
+| Group 3 | Candidate and employer journeys integrated | 15h | 20h | 25h |
+| Group 4 | Quality, release and evidence | 15h | 20h | 25h |
 | **Total** | | **60h** | **80h** | **100h** |
 
 ### 21.2 Ticket conventions
@@ -2880,12 +2943,12 @@ That provides 20 focused hours per week. Adjust the actual sessions to your avai
 - **B** — additional standard-build work.
 - **X** — optional stretch work.
 - Estimates include the ticket's ordinary developer tests.
-- Week four reserves a separate final 15 hours for integrated verification, fixes and submission.
+- Group four reserves a separate final 15 hours for integrated verification, fixes and submission.
 - Release depends on satisfying the applicable acceptance criteria.
 
 ---
 
-### Week 1 — Foundation and first working publication
+### Group 1 — Foundation and first working publication
 
 **Objective:** A judge can open a deployed application, select a synthetic curator and publish one reviewed opportunity.
 
@@ -2902,7 +2965,7 @@ That provides 20 focused hours per week. Adjust the actual sessions to your avai
 **Standard:** 20 hours.  
 **Stretch:** 25 hours.
 
-#### Week-one release gate
+#### Group-one release gate
 
 - Separate HTTPS deployment opens in an unauthenticated browser.
 - No production credentials.
@@ -2916,7 +2979,7 @@ This is the first deployable milestone.
 
 ---
 
-### Week 2 — Bulk intake, reconciliation and distribution
+### Group 2 — Bulk intake, reconciliation and distribution
 
 **Objective:** Demonstrate the daily operation that currently consumes your manual time.
 
@@ -2932,7 +2995,7 @@ This is the first deployable milestone.
 **Standard:** 20 hours.  
 **Stretch:** 25 hours.
 
-#### Week-two release gate
+#### Group-two release gate
 
 The complete publishing fixture must pass.
 
@@ -2940,7 +3003,7 @@ If time is slipping, reduce additional editing conveniences before sacrificing t
 
 ---
 
-### Week 3 — Candidate and employer journeys
+### Group 3 — Candidate and employer journeys
 
 **Objective:** One synthetic candidate can discover a suitable role, submit, receive a receipt and see an employer's interview decision.
 
@@ -2957,23 +3020,23 @@ If time is slipping, reduce additional editing conveniences before sacrificing t
 **Standard:** 20 hours.  
 **Stretch:** 25 hours.
 
-#### Week-three release gate
+#### Group-three release gate
 
 All three journeys must work during a continuous demonstration.
 
 The candidate and recruiter should operate on the same synthetic application within the session, with explicit actor switching and no privileged live account.
 
-Freeze new core features at the end of this week.
+Freeze new core features at the end of day four.
 
 ---
 
-### Week 4 — Quality, hardening and submission
+### Group 4 — Quality, hardening and submission
 
 **Objective:** Produce a dependable competition release with evidence.
 
 | ID | Scope and affected modules | Prerequisites | Acceptance criteria | Tests | Hours |
 |---|---|---|---|---|---:|
-| B04 | Manifest, offline explanation, public preview assets, metadata and update protection | Integrated Week 3 build | Installable where supported, synthetic metadata protected, offline behavior honest | Manifest, raw HTML, cache and offline checks | 5 |
+| B04 | Manifest, offline explanation, public preview assets, metadata and update protection | Integrated group 3 build | Installable where supported, synthetic metadata protected, offline behavior honest | Manifest, raw HTML, cache and offline checks | 5 |
 | X04 | Additional cross-device testing, accessibility improvements and recovery rehearsal | B04 | Extra device coverage and rehearsal evidence captured | Hardware and browser regression | 5 |
 | C12 | Automated integrated regression, availability, privacy and fixture verification | C01–C11 | Core flows and exact fixture outcomes pass without AI | Playwright, axe, unit and production-bundle checks | 5 |
 | C13 | Mobile, low-bandwidth, accessibility, layout and high-priority fixes | C12 | Critical flows usable at supported widths and no unresolved release-blocking defect | Physical phone, keyboard, zoom, network interruption | 5 |
@@ -2999,10 +3062,10 @@ The last 15 hours remain protected in all three versions.
 
 | When | Trigger | Response |
 |---|---|---|
-| End of Week 1 | First published opportunity is not deployed | Drop X tickets immediately and reduce B01 scope before cutting C tickets |
-| End of Week 2 | Bulk review is incomplete | Drop optional grouping, enhanced exports and saved-filter refinements |
-| End of Week 3 | Internal application or recruiter workflow is unstable | Prioritize the application receipt, human status transition and next action |
-| Start of Week 4 | Critical defects remain | Freeze feature development |
+| End of day 1 | First published opportunity is not deployed | Drop X tickets immediately and reduce B01 scope before cutting C tickets |
+| End of day 2 | Bulk review is incomplete | Drop optional grouping, enhanced exports and saved-filter refinements |
+| End of day 3 | Internal application or recruiter workflow is unstable | Prioritize the application receipt, human status transition and next action |
+| Start of day 4 | Critical defects remain | Freeze feature development |
 | Final 48 hours | Deployment or onboarding issue | Use the last known working release and retain submission evidence |
 
 These are aggressive estimates for a solo developer. The complete 80-hour plan assumes disciplined reuse of domain rules and Codex-assisted development. The smaller synthetic scope keeps that estimate plausible.
@@ -3133,7 +3196,7 @@ The original-host transition is conditional. Production may continue on a separa
 | Production readiness | 172 | 632 |
 | Identified expansion backlog | 292 | 924 |
 
-At 20 focused hours per week, the current planning baseline represents approximately:
+The following figures express total effort in 20-hour workweeks for comparison only. Use the revised dates for competition delivery.
 
 - **4 weeks** to competition release.
 - **14 weeks cumulative** to an operational publishing pilot.
@@ -3205,6 +3268,13 @@ Avoid unauthorized testing against provider infrastructure. Perform workload and
 | T35 | Job indexing removal | R02 | Closed job removed from active search metadata |
 | T36 | Organization suspension | H01, H08 | New intake and restricted access blocked immediately |
 | T37 | Visual identity and usability across all three journeys | C02–C14 and later UI changes | Review section 5.7 captures, verify task clarity and retest fixes across affected screens |
+| T38 | Immediate demo access and complete coverage | C03–C14 and every new feature | Open each indexed link in a fresh signed-out session. Verify prepared data, expected outcome, role switching, skip, refresh, reset, blocked storage and independent tabs. |
+| T39 | Demo isolation and operating cost | C03, C12–C14 | Record browser requests with service workers blocked and repeat with the normal worker. Fail on unexpected hosts, API requests, sends, uploads or live credentials. Check that copied links contain no session data. |
+| T40 | Lost receipt | C09, H05 | Commit, drop the response, close the job and retry. Return the original receipt once. Reject changed input under the same key. |
+| T41 | Conflicting roles | H01, H06, R03 | A dual-role member cannot decide their own case or view reviewer notes as a candidate. Another authorized reviewer can act. |
+| T42 | Correction across channels | C06–C07, P06–P08 | One corrected reporting time appears on the original link and both affected roundups. Two sibling roles stay unchanged. No private excerpt leaks. |
+| T43 | Accessible task completion | C13, P11, H09, R07 | Run the three tasks in section 3.4 by keyboard and on mobile. Check screen reader announcements, focus after errors, accessible HTML alongside PDF and no duplicate entry. |
+| T44 | Stale hiring decision | H05–H06 | Withdraw while a recruiter reviews. Reject a later stale transition and suppress any unsent obsolete invitation. |
 
 ### 23.3 Tests requiring real resources
 
@@ -3445,7 +3515,7 @@ The demonstration should focus on the problem you solve through your real commun
 | 47–60s | Close one opportunity and prepare the 15-link WhatsApp edition | Immediate community distribution value |
 | 60–78s | Open a shared role as a candidate and inspect requirements | Useful public information |
 | 78–93s | Demonstrate resume evidence and the Spring Boot/Docker simulation | Explainable career guidance |
-| 93–105s | Submit one synthetic internal application | Transparent submission and receipt |
+| 93–105s | Choose a separate verified employer vacancy and submit the prefilled application | Transparent submission and receipt |
 | 105–115s | Switch to the recruiter, review evidence and invite the applicant to interview | Human recruitment decision |
 | 115–120s | Return to the candidate's updated next action | A connected employment journey |
 
@@ -3459,7 +3529,10 @@ Clearly disclose that the demonstration uses original fictional information.
 
 ## 28. Release checklists
 
+- [ ] Open the résumé and challenge links on a fresh phone and desktop. Pass T38–T39, reconcile the feature index with released functionality and confirm sample results are clearly labeled.
+
 - [ ] For every release, complete T37 for the affected journeys and review the visual evidence against section 5.7.
+- [ ] Run T40–T44 for implemented features. Track pilot-only checks separately. Rehearse the demo using only capabilities present in the chosen build.
 
 ### Competition release
 
