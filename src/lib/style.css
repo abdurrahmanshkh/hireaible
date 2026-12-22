@@ -487,3 +487,70 @@ footer.wrap {
     transition: none !important;
   }
 }
+.guide {
+  display: flex;
+  justify-content: flex-end;
+  color: var(--teal);
+  font-size: 14px;
+}
+.guide section {
+  width: 100%;
+  padding: 14px 20px;
+  background: var(--soft);
+  border-left: 3px solid var(--teal);
+  margin-bottom: 18px;
+}
+.guide p {
+  color: var(--ink);
+  font-size: 16px;
+}
+.guide a,
+.guide button,
+.guide summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  margin-right: 18px;
+  cursor: pointer;
+}
+.guide a:hover,
+.guide summary:hover {
+  text-decoration: underline;
+}
+.guide details[open] summary {
+  display: flex;
+}
+.guide > a {
+  margin: 0;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+@media (max-width: 600px) {
+  .guide section {
+    padding: 10px;
+  }
+  .guide a,
+  .guide button {
+    margin-right: 12px;
+  }
+}
+.guide section {
+  margin-top: 12px;
+}
+.guide summary::after {
+  content: " +";
+  padding-left: 6px;
+}
+.guide details[open] summary::after {
+  content: " −";
+}
+.guide section > div,
+.guide details {
+  display: inline-block;
+}
+.guide details[open] {
+  display: block;
+}

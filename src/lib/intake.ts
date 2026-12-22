@@ -1,4 +1,11 @@
-import { batchJobs, jobs, revisions, catalog, type Job } from "./fixtures";
+import {
+  batchJobs,
+  jobs,
+  studio,
+  revisions,
+  catalog,
+  type Job,
+} from "./fixtures";
 import type { Session } from "./jobs";
 
 const aliases = {
@@ -180,7 +187,10 @@ function matches(row: Row, j: Job) {
 }
 export function classify(row: Row, prior: Row[], s: Session) {
   const target = catalog.find(
-    (j) => source(j).ref === row.ref && j.company === row.company,
+    (j) =>
+      !studio.includes(j) &&
+      source(j).ref === row.ref &&
+      j.company === row.company,
   );
   const result = (status: (typeof categories)[number], reason: string) => ({
     status,

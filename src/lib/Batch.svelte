@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { network } from "./network.svelte";
   import {
     fixture,
     parse,
@@ -170,7 +171,7 @@
       </button>
       <button
         class="primary"
-        disabled={!chosen.length}
+        disabled={!chosen.length || network.offline}
         onclick={() => publish("Ready", chosen)}
       >
         Publish selected ({chosen.length})
@@ -249,11 +250,13 @@
           </dl>
           {#if focus.status === "Revision"}<button
               class="primary"
+              disabled={network.offline}
               onclick={() => publish("Revision", [focus.i])}
             >
               Approve revision
             </button>
           {:else if focus.status === "Ready"}<button
+              disabled={network.offline}
               onclick={() => publish("Ready", [focus.i])}
             >
               Publish this row

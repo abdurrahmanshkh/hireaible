@@ -199,7 +199,24 @@ export const batchJobs = [
 ];
 export const internal = jobs[0];
 export const inventory = batchJobs[1];
-export const catalog = [...jobs, ...batchJobs];
+export const studio = [
+  {
+    ...internal,
+    id: "billing-trainee-h01",
+    title: "Billing Trainee",
+    description: "Prepare sales invoices and reconcile daily receipts.",
+  },
+  {
+    ...internal,
+    id: "ledger-trainee-h02",
+    title: "Ledger Trainee",
+    company: "Quay Finance",
+    place: "Nerul",
+    description: "Maintain account records and reconcile invoices.",
+  },
+];
+export const managed = [internal, ...studio];
+export const catalog = [...jobs, ...batchJobs, ...studio];
 export const revisions = [
   { ...jobs[1], pay: "₹5 lakh / year" },
   { ...jobs[2], time: "11:30" },

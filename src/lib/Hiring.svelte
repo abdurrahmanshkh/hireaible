@@ -1,89 +1,138 @@
 <script lang="ts">
-  import { internal, type Session } from "./jobs";
-  let { session = $bindable() }: { session: Session } = $props();
+  import { network } from "./network.svelte";
+  import { internal, studio, type Session, type Job } from "./jobs";
+  import { move, submit, question, evidence, owns } from "./career";
+  import Resume from "./Resume.svelte";
+  let {
+    session = $bindable(),
+    job = internal,
+  }: { session: Session; job?: Job } = $props();
   let consent = $state(false),
-    answer = $state<"" | "Immediately" | "In two weeks">("");
-  let app = $derived(session.application);
-  function apply() {
-    if (
-      !answer ||
-      !consent ||
-      app ||
-      session.role !== "Candidate" ||
-      session.closed.includes(internal.id)
-    )
-      return;
-    session.application = {
-      receipt: "HA-001",
-      answer,
-      evidence: "BCom · Excel invoice project",
-      events: ["Received"],
-    };
-  }
-  function advance(next: "Reviewing" | "Interview" | "Rejected") {
-    if (
-      session.role === "Recruiter" &&
-      app &&
-      app.events.at(-1) === (next === "Reviewing" ? "Received" : "Reviewing")
-    )
-      app.events.push(next);
-  }
+    answer = $state("");
+  let app = $derived(session.applications[job.id]),
+    last = $derived(app?.events.at(-1)),
+    recruiter = $derived(owns(session, job.id));
 </script>
 
 <section class="work">
-  <h2>Accounts Assistant · Ledger House</h2>
-  <p>Verified demo employer · Apply here by {internal.date}</p>
-  {#if app}
+  {#if app && (recruiter || session.role === "Candidate")}
+    <h2>{job.title} · {job.company}</h2>
     <p role="status">
       <strong>{app.receipt} · {app.events.join(" → ")}</strong>
     </p>
-    <p>Mira Shah · {app.evidence} · Available {app.answer.toLowerCase()}</p>
-    {#if session.role === "Recruiter"}
-      {#if app.events.length === 1}<button
+    <p>{app.snapshot.name} · {app.question} {app.answer}</p>
+    {#each evidence(app.snapshot) as pair}<p>{pair.join(" · ")}</p>{/each}
+    <details>
+      <summary>Submitted resume · {app.snapshot.version}</summary><Resume
+        p={app.snapshot}
+      />
+    </details>
+    {#if recruiter}
+      <label>
+        Private recruiter note<textarea maxlength="300" bind:value={app.note}
+        ></textarea>
+      </label>
+      {#if last === "Received"}<button
           class="primary"
-          onclick={() => advance("Reviewing")}
+          disabled={network.offline}
+          onclick={() => move(session, job.id, "Reviewing")}
         >
           Start review
         </button>
-      {:else if app.events.length === 2}<p>
-          Your decision appears in Mira’s candidate view.
+      {:else if last === "Reviewing"}<p>
+          Your decision appears in the candidate’s history.
         </p>
         <div class="actions">
-          <button class="primary" onclick={() => advance("Interview")}>
+          <button
+            class="primary"
+            disabled={network.offline}
+            onclick={() => move(session, job.id, "Interview")}
+          >
             Invite to interview
-          </button><button onclick={() => advance("Rejected")}>
+          </button><button
+            disabled={network.offline}
+            onclick={() => move(session, job.id, "Rejected")}
+          >
             Decline application
           </button>
         </div>{/if}
     {:else}
       <p>
-        {app.events.at(-1) === "Interview"
-          ? "Ledger House invites you to an interview. Timing to follow."
-          : app.events.at(-1) === "Rejected"
-            ? "Ledger House has declined this application."
-            : "Your application is on file."}
+        {last === "Interview"
+          ? job.company + " invites you to an interview. Timing to follow."
+          : last === "Rejected"
+            ? "The employer declined this application."
+            : last === "Withdrawn"
+              ? "You withdrew this application."
+              : "Your application is on file."}
       </p>
-      <a class="back" href="/demo/recruiter/">View as recruiter →</a>
+      {#if last !== "Rejected" && last !== "Withdrawn"}<button
+          disabled={network.offline}
+          onclick={() =>
+            confirm("Withdraw this application?") &&
+            move(session, job.id, "Withdrawn")}
+        >
+          Withdraw application
+        </button>{/if}
+      <a
+        class="back"
+        href={session.guided ? "/demo/tour/?step=6" : "/demo/recruiter/"}
+        data-sveltekit-reload
+        onclick={() =>
+          (session.workspace = job.company as Session["workspace"])}
+      >
+        View as recruiter →
+      </a>
     {/if}
-  {:else if session.role === "Recruiter"}<p>
-      No applications yet. Open the role above to apply as Mira.
+  {:else if recruiter}<p>
+      No applications yet. Open the role above to apply as a candidate.
     </p>
-  {:else}
-    <p>
-      Share only Mira Shah’s name, BCom, Excel invoice project and answer below.
+  {:else if studio.some((j) => j.id === job.id) && !session.drafts[job.id]?.published}<p>
+      Sample draft · Applications are closed.
     </p>
+  {:else if session.role === "Candidate"}
+    <h2>Apply to {job.company}</h2>
+    <p>Verified demo employer · Apply by {job.date}</p>
+    {#each evidence(session.profile) as pair}<p>{pair.join(" · ")}</p>{/each}
     <label>
-      When can you start?<select bind:value={answer}>
+      Selected resume<select
+        value={session.profile.version}
+        onchange={() => {
+          consent = false;
+          [session.profile, session.general] = [
+            session.general,
+            session.profile,
+          ];
+        }}
+      >
+        <option>Accounts</option><option>General</option>
+      </select>
+    </label>
+    <details>
+      <summary>Review details for {session.profile.name}</summary><Resume
+        p={session.profile}
+      />
+    </details>
+    <a class="back" href="/?career=resume">Edit in Resume Studio →</a>
+    <label>
+      {session.drafts[job.id]?.question ?? question}<select bind:value={answer}>
         <option value="">Choose availability</option><option>
           Immediately
         </option><option>In two weeks</option>
       </select>
     </label>
     <label class="confirm">
-      <input type="checkbox" bind:checked={consent} />Share these details with
-      Ledger House for this role
+      <input type="checkbox" bind:checked={consent} />Share this resume and
+      answer with {job.company} for this opening
     </label>
-    <button class="primary" disabled={!consent || !answer} onclick={apply}>
+    <button
+      class="primary"
+      disabled={network.offline ||
+        !consent ||
+        !answer ||
+        !session.profile.name.trim()}
+      onclick={() => submit(session, job.id, answer, consent)}
+    >
       Submit demo application
     </button>
   {/if}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { network } from "./network.svelte";
   import { onMount, tick } from "svelte";
   import Search from "@lucide/svelte/icons/search";
   import MapPin from "@lucide/svelte/icons/map-pin";
@@ -30,7 +31,35 @@
   import "./work.css";
   import Batch from "./Batch.svelte";
   import Hiring from "./Hiring.svelte";
-  import { resolve, internal } from "./jobs";
+  import Employer from "./Employer.svelte";
+  import { submit as seedApplication } from "./career";
+  import Career from "./Career.svelte";
+  const tour = [
+    [
+      "Publish a batch",
+      "Select ready rows and publish the 16 approved jobs. Repeat to check for duplicates.",
+    ],
+    [
+      "Prepare an edition",
+      "Open Build message, close Office Assistant and confirm 15 live links.",
+    ],
+    [
+      "Compare evidence",
+      "Review the selected resume and check the requirements for Accounts Assistant.",
+    ],
+    ["Try a skill", "Switch to Software and simulate Spring Boot and Docker."],
+    [
+      "Apply",
+      "Choose availability, review the sample and consent to share it.",
+    ],
+    [
+      "Review the receipt",
+      "Start review and invite the applicant to interview.",
+    ],
+    ["Prepare for interview", "Read the employer decision and next action."],
+  ];
+  let tab = $state("");
+  import { resolve, internal, managed } from "./jobs";
   let { id = "", actor = "" }: { id?: string; actor?: string } = $props();
   function initial() {
     return roles.find((r) => r.toLowerCase() === actor) ?? "Candidate";
@@ -80,12 +109,41 @@
   );
   onMount(() => {
     try {
-      session = restore(sessionStorage.getItem(key));
+      const raw = sessionStorage.getItem(key);
+      session = restore(raw);
+      if (!raw && actor === "recruiter")
+        seedApplication(session, internal.id, "Immediately", true);
+      if (!raw && actor === "candidate") {
+        session.saved = [internal.id, catalog[1].id];
+        session.tracking[catalog[1].id] = "Applied";
+      }
     } catch {
       temporary = true;
     }
     const role = roles.find((r) => r.toLowerCase() === actor);
     session.role = role ?? "Candidate";
+    if (actor === "candidate") tab = "Resume Studio";
+    if (new URL(location.href).searchParams.get("career") === "resume")
+      tab = "Resume Studio";
+    session.guided = actor === "tour";
+    if (actor === "tour") {
+      const value = new URL(location.href).searchParams.get("step");
+      session.step =
+        value && /^[1-7]$/.test(value) ? Number(value) : session.step;
+      session.guided = true;
+      const n = session.step;
+      if (n <= 2) {
+        session.role = "Curator";
+        session.batch = true;
+      }
+      if (n === 3) tab = "Resume Studio";
+      if (n === 4) tab = "Career lab";
+      if (n === 6) {
+        session.role = "Recruiter";
+        session.workspace = "Ledger House";
+      }
+      if (n === 7) tab = "Applications";
+    }
     ready = true;
   });
   $effect(() => {
@@ -99,12 +157,18 @@
     }
   });
   function changeRole(role: Session["role"]) {
+    session.guided = false;
     session.role = role;
+    tab = "";
     filter = "All jobs";
     attempt = false;
   }
   function reset() {
-    if (confirm("Clear saved jobs and published changes in this demo?")) {
+    if (
+      confirm(
+        "Reset this tab? This clears drafts, saved jobs, applications, editions and tour progress.",
+      )
+    ) {
       session = fresh();
       draft = { ...notice, time: "" };
       reviewed = attempt = false;
@@ -114,10 +178,11 @@
       } catch {
         temporary = true;
       }
-      if (id || actor) location.assign("/");
+      if (id || actor || location.search) location.assign("/");
     }
   }
   function clear() {
+    tab = "";
     query = searched = where = place = "";
     filter = "All jobs";
   }
@@ -128,6 +193,7 @@
   }
   async function submit(e: SubmitEvent) {
     e.preventDefault();
+    if (network.offline) return;
     attempt = true;
     if (errors.length || !reviewed) {
       await tick();
@@ -141,7 +207,18 @@
 </script>
 
 <svelte:head>
-  <title>{current?.title ?? "Jobs in Navi Mumbai"} | hireaible demo</title>
+  <title
+    >{current?.title ??
+      (actor === "tour"
+        ? "Guided hiring tour"
+        : actor === "candidate"
+          ? "Candidate resume studio"
+          : actor === "recruiter"
+            ? "Recruiter inbox"
+            : actor === "curator"
+              ? "Curator publishing desk"
+              : "Jobs in Navi Mumbai")} | hireaible demo</title
+  >
 </svelte:head>
 {#snippet bookmark(job: string, title: string)}
   <button
@@ -167,7 +244,8 @@
         <nav aria-label="Main">
           <button
             class={{
-              active: filter !== "Saved" && session.role === "Candidate",
+              active:
+                !tab && filter !== "Saved" && session.role === "Candidate",
             }}
             onclick={() => {
               clear();
@@ -177,7 +255,7 @@
             Find jobs
           </button>
           <button
-            class={{ active: filter === "Saved" }}
+            class={{ active: !tab && filter === "Saved" }}
             onclick={() => {
               clear();
               session.role = "Candidate";
@@ -226,6 +304,59 @@
     </div>
   </div>
   <main class="wrap" id="main">
+    <div class="guide">
+      {#if session.guided}
+        <section aria-label="Guided tour">
+          <strong>{session.step} / 7 · {tour[session.step - 1][0]}</strong>
+          <p>{tour[session.step - 1][1]}</p>
+          {#if session.step === 2 && !session.selected.length}<a
+              data-sveltekit-reload
+              href="/demo/tour/?step=1"
+            >
+              Publish roles first →
+            </a>{/if}
+          {#if session.step >= 6 && !session.applications[internal.id]}<a
+              data-sveltekit-reload
+              href="/demo/tour/?step=5"
+            >
+              Submit an application first →
+            </a>{/if}
+          <div>
+            {#if session.step > 1}<a
+                href={"/demo/tour/?step=" + (session.step - 1)}
+                data-sveltekit-reload
+              >
+                Back
+              </a>{/if}
+            {#if session.step < 7}<a
+                href={"/demo/tour/?step=" + (session.step + 1)}
+                data-sveltekit-reload
+              >
+                Next chapter →
+              </a>{/if}
+            <button
+              onclick={() => {
+                session.guided = false;
+                if (session.step === 7) session.step = 1;
+              }}
+            >
+              {session.step === 7 ? "End tour" : "Skip tour"}
+            </button>
+          </div>
+          <details>
+            <summary>Explore features</summary>{#each tour as chapter, i}<a
+                data-sveltekit-reload
+                href={"/demo/tour/?step=" + (i + 1)}
+              >
+                {chapter[0]}
+              </a>{/each}
+          </details>
+        </section>
+      {:else}<a href="/demo/tour/" data-sveltekit-reload>
+          {session.step > 1 ? "Resume tour" : "Explore features →"}
+        </a>{/if}
+    </div>
+    {#if !ready}<p role="status">Opening local demo…</p>{/if}
     {#if temporary}<p role="status">
         Temporary session. Refreshing clears changes.
       </p>{/if}
@@ -242,14 +373,37 @@
           <p>{current.requirement}</p>
           {#if session.closed.includes(id)}<h2>Closed</h2>
             <a class="back" href="/">Browse live alternatives</a>
-          {:else if id === internal.id}<Hiring bind:session />
+          {:else if managed.some((j) => j.id === id)}<Hiring
+              job={current}
+              bind:session
+            />
           {:else if current.time}<h2>Walk-in details</h2>
             {#if session.updated.includes(id)}<p>Updated reporting time</p>{/if}
             <p>{current.date} at {current.time} IST</p>
             <p>{current.venue}</p>
             <p>Documents required: check with the organizer.</p>
           {:else}<h2>Apply externally by {current.date}</h2>
-            <p>This fictional opening has no live application link.</p>{/if}
+            <p>This fictional opening has no live application link.</p>
+            <div class="work">
+              {#if !session.tracking[id]}<button
+                  onclick={() => (session.tracking[id] = "Opened")}
+                >
+                  Preview external application
+                </button>
+              {:else if session.tracking[id] === "Opened"}<p>
+                  Sample employer page opened locally. No application submitted.
+                </p>
+                <button onclick={() => (session.tracking[id] = "Applied")}>
+                  I applied externally
+                </button>
+              {:else}<label>
+                  Self-reported status<select bind:value={session.tracking[id]}>
+                    <option>Applied</option><option>Interview</option><option>
+                      Closed
+                    </option>
+                  </select>
+                </label>{/if}
+            </div>{/if}
           <p class="muted">
             Contact permissions unknown · Sample employer notice · Checked 8 Jan
             2027
@@ -333,102 +487,107 @@
                 <input type="checkbox" id="approved" bind:checked={reviewed} />I
                 checked the details against the notice
               </label>
-              <button disabled={!ready} class="primary">Publish in demo</button>
+              <button disabled={!ready || network.offline} class="primary">
+                Publish in demo
+              </button>
             </form>
           </div>{/if}{/if}
     {:else}
       {#if session.role === "Recruiter"}
-        <h1>Ledger House</h1>
-        <p>Recruiter preview · Review your published opening</p>
-        <a class="back" href={"/jobs/" + catalog[0].id + "/"}>
-          Accounts Assistant <ArrowUpRight />
-        </a>
-        <Hiring bind:session />{:else}
-        <div class="intro">
-          <h1>Jobs in <em>Navi Mumbai</em></h1>
-          <Bridge />
-        </div>
-        <form
-          class="search"
-          role="search"
-          onsubmit={(e) => {
-            e.preventDefault();
-            searched = query;
-            where = place;
-          }}
-        >
-          <label>
-            <Search /><input
-              type="search"
-              aria-label="Role, skill or company"
-              placeholder="Role, skill or company"
-              bind:value={query}
-            />
-          </label>
-          <label>
-            <MapPin /><select aria-label="Location" bind:value={place}>
-              <option value="">
-                All locations
-              </option>{#each [...new Set(catalog.map((j) => j.place))] as loc}<option>
-                  {loc}
-                </option>{/each}
-            </select><ChevronDown size={17} />
-          </label>
-          <button class="primary">Search</button>
-        </form>
-        <div class="filters">
-          {#each ["All jobs", "Walk-in", "Internship", "Hybrid"] as f}<button
-              aria-pressed={filter === f}
-              onclick={() => (filter = f)}
-            >
-              {f}
-            </button>{/each}
-        </div>
-        {#if session.application}<a
-            class="back"
-            href={"/jobs/" + internal.id + "/"}
-          >
-            My application · {session.application.events.at(-1)} →
-          </a>{/if}
-        <div class="results">
-          <h2 aria-live="polite">
-            {visible.length}
-            {filter === "Saved" ? "saved " : ""}{visible.length === 1
-              ? "opening"
-              : "openings"}
-          </h2>
-          <span>Checked 8 Jan 2027</span>
-        </div>
-        {#each visible as j (j.id)}
-          <div class="row">
-            <a href={"/jobs/" + j.id + "/"}>
-              <span class={"logo c" + j.color} aria-hidden="true">
-                {j.company
-                  .split(" ")
-                  .map((w) => w[0])
-                  .join("")}
-              </span>
-              <div>
-                <h3>{j.title}</h3>
-                <p>{j.company} · {j.place}</p>
-              </div>
-              <div class="facts">
-                <strong>{j.pay}</strong>
-                <p>
-                  {j.id === internal.id ? "Apply here · " : ""}{j.mode}{j.time
-                    ? " · " + j.date + ", " + j.time + " IST"
-                    : ""}
-                </p>
-              </div>
-              <ChevronRight size={19} />
-            </a>{@render bookmark(j.id, j.title)}
+        <Employer bind:session />{:else}
+        <Career bind:session bind:tab />
+        {#if session.guided && session.step === 5 && !tab}<h1>
+            Accounts Assistant
+          </h1>
+          <Hiring bind:session />{:else if !tab}<div class="intro">
+            <h1>Jobs in <em>Navi Mumbai</em></h1>
+            <Bridge />
           </div>
-        {:else}<article>
-            <h2>
-              {filter === "Saved" ? "No saved jobs match" : "No openings match"}
+          <form
+            class="search"
+            role="search"
+            onsubmit={(e) => {
+              e.preventDefault();
+              searched = query;
+              where = place;
+            }}
+          >
+            <label>
+              <Search /><input
+                type="search"
+                aria-label="Role, skill or company"
+                placeholder="Role, skill or company"
+                bind:value={query}
+              />
+            </label>
+            <label>
+              <MapPin /><select aria-label="Location" bind:value={place}>
+                <option value="">
+                  All locations
+                </option>{#each [...new Set(catalog.map((j) => j.place))] as loc}<option>
+                    {loc}
+                  </option>{/each}
+              </select><ChevronDown size={17} />
+            </label>
+            <button class="primary">Search</button>
+          </form>
+          <div class="filters">
+            {#each ["All jobs", "Walk-in", "Internship", "Hybrid"] as f}<button
+                aria-pressed={filter === f}
+                onclick={() => (filter = f)}
+              >
+                {f}
+              </button>{/each}
+          </div>
+          {#if session.applications[internal.id]}<a
+              class="back"
+              href={"/jobs/" + internal.id + "/"}
+            >
+              My application · {session.applications[internal.id].events.at(-1)} →
+            </a>{/if}
+          <div class="results">
+            <h2 aria-live="polite">
+              {visible.length}
+              {filter === "Saved" ? "saved " : ""}{visible.length === 1
+                ? "opening"
+                : "openings"}
             </h2>
-            <button class="back" onclick={clear}>Show all jobs</button>
-          </article>{/each}
+            <span>Checked 8 Jan 2027</span>
+          </div>
+          {#each visible as j (j.id)}
+            <div class="row">
+              <a href={"/jobs/" + j.id + "/"}>
+                <span class={"logo c" + j.color} aria-hidden="true">
+                  {j.company
+                    .split(" ")
+                    .map((w) => w[0])
+                    .join("")}
+                </span>
+                <div>
+                  <h3>{j.title}</h3>
+                  <p>{j.company} · {j.place}</p>
+                </div>
+                <div class="facts">
+                  <strong>{j.pay}</strong>
+                  <p>
+                    {managed.some((v) => v.id === j.id)
+                      ? "Apply here · "
+                      : ""}{j.mode}{j.time
+                      ? " · " + j.date + ", " + j.time + " IST"
+                      : ""}
+                  </p>
+                </div>
+                <ChevronRight size={19} />
+              </a>{@render bookmark(j.id, j.title)}
+            </div>
+          {:else}<article>
+              <h2>
+                {filter === "Saved"
+                  ? "No saved jobs match"
+                  : "No openings match"}
+              </h2>
+              <button class="back" onclick={clear}>Show all jobs</button>
+            </article>{/each}{/if}
       {/if}{/if}
   </main>
   <footer class="wrap">hireaible · Sample edition · 8 January 2027</footer>

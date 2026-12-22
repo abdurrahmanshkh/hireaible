@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { network } from "./network.svelte";
   import { onMount, tick } from "svelte";
   import { inventory, link, listings, revisions, type Session } from "./jobs";
   import { active, compose, download } from "./messages";
@@ -162,7 +163,10 @@
         Inventory Assistant only · 09:30 → 11:00 IST · {affected.length} affected
         editions ({affected.filter((e) => e.shared).length} shared)
       </p>
-      {#if !session.updated.includes(inventory.id)}<button onclick={correct}>
+      {#if !session.updated.includes(inventory.id)}<button
+          disabled={network.offline}
+          onclick={correct}
+        >
           Apply time correction
         </button>{:else}<p>Updated on the original link.</p>{/if}
     {/if}
